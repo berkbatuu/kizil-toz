@@ -178,6 +178,12 @@ html,body{width:100%;height:100%;overflow:hidden;background:#0d0805;font-family:
 }
 @media (max-height:430px){.logo{margin-top:3vh}.tap{margin-top:4vh}.cb{width:72px;height:72px}#bR{left:102px}#bB{right:102px}#dlgBox{min-height:100px}#dlgP{width:80px;height:80px}#dlgT{font-size:16px}#hPos{font-size:36px}#hMsg{font-size:44px}#hFx{top:84px}}
 </style>
+<!-- ===== ELPIO GAMES · ÖDÜLLÜ REKLAM (AdSense H5 Games Ads) =====
+ 1) ca-pub-XXXXXXXXXXXXXXXX yazan yere kendi AdSense yayıncı kimliğini yaz.
+ 2) data-adbreak-test="on" = TEST reklamı. Play Store'a göndermeden önce bu parçayı sil.
+-->
+<script async data-ad-client="ca-pub-XXXXXXXXXXXXXXXX" data-adbreak-test="on" data-ad-frequency-hint="30s" src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js" crossorigin="anonymous"></script>
+<script>window.adsbygoogle=window.adsbygoogle||[];var adBreak=function(o){adsbygoogle.push(o)},adConfig=adBreak;try{adConfig({preloadAdBreaks:'on',sound:'on'})}catch(e){}</script>
 </head>
 <body>
 <canvas id="c"></canvas>
@@ -627,6 +633,29 @@ function getBG(env){if(BG[env])return BG[env];const E=ENV[env];return BG[env]={f
 
 /* ================= DURUM ================= */
 let state='splash',G=null;
+/* ===== ELPIO ADS · ödüllü reklam yardımcısı ===== */
+const Ads={open:false,n:0,
+ hide(el){if(el){el._tok=0;el.style.display='none';el.onclick=null}},
+ // el: buton, name: yerleşim adı, label: buton yazısı, onReward: ödül, onNone: reklam yoksa
+ btn(el,name,label,onReward,onNone){if(!el)return;const tok=el._tok=++Ads.n;let ready=false,done=false;
+  const set=d=>{el.disabled=d;el.classList.toggle('dis',d)};
+  el.style.display='';set(true);el.textContent='REKLAM YÜKLENİYOR…';el.onclick=null;
+  const ok=()=>el._tok===tok;
+  const fail=()=>{if(ready||done||!ok())return;done=true;Ads.hide(el);onNone&&onNone()};
+  const to=setTimeout(fail,6000);
+  try{adBreak({type:'reward',name,
+   beforeAd:()=>{Ads.open=true;Ads.mute(1)},
+   afterAd:()=>{Ads.open=false;Ads.mute(0)},
+   beforeReward:show=>{clearTimeout(to);if(done||!ok())return;ready=true;set(false);el.textContent=label;el.onclick=e=>{e.stopPropagation();if(el.disabled)return;set(true);show()}},
+   adViewed:()=>{if(!ok())return;Ads.hide(el);onReward()},
+   adDismissed:()=>{if(!ok())return;Ads.hide(el);Ads.msg('Ödül için reklamı sonuna kadar izle')},
+   adBreakDone:()=>{clearTimeout(to);if(!ready)fail()}})}catch(e){clearTimeout(to);fail()}},
+ mute(on){try{if(A.c){on?A.c.suspend():A.c.resume()}}catch(e){}},
+ msg(s){try{let t=document.getElementById('adToast');if(!t){t=document.createElement('div');t.id='adToast';t.style.cssText='position:fixed;left:50%;bottom:12%;transform:translateX(-50%);z-index:9999;background:rgba(20,10,4,.92);color:#ffd98a;border:2px solid #a8783a;border-radius:12px;padding:10px 18px;font:600 16px Oswald,Arial,sans-serif;pointer-events:none;transition:opacity .3s';document.body.appendChild(t)}t.textContent=s;t.style.opacity=1;clearTimeout(t._h);t._h=setTimeout(()=>t.style.opacity=0,2500)}catch(e){}}
+};
+function freeGoldLeft(){const t=new Date().toISOString().slice(0,10);if(S.adDay!==t){S.adDay=t;S.adN=0}return 5-(S.adN||0)}
+function refreshGold(){const g=scr.querySelector('.gold');if(g)g.innerHTML=`<span class="coin"></span>${S.gold.toLocaleString('tr-TR')}`}
+
 const P={x:0,speed:0,dist:0,steerVis:0};
 const inp={l:0,r:0,b:0,n:0,tilt:0};
 let skyO=0,farO=0,nearO=0,shake=0,parts=[],flash=0;
@@ -933,7 +962,10 @@ function mainMenu(){setTimeout(metaCheck,600);state='menu';MUS.mode='menu';if(!G
  <div class="btn red" data-a="story">HİKAYE<small>${next}</small></div>
  <div class="row"><div class="btn" data-a="bounty">ÖDÜL PANOSU<small>Şöhret ${S.fame}</small></div><div class="btn" data-a="garage">GARAJ<small>${carById(S.car).n}</small></div></div>
  <div class="row"><div class="btn" data-a="endless">SONSUZ ÇÖL<small>Rekor ${S.best} m</small></div><div class="btn" data-a="info">BİLGİ<small>Sürprizler ${ns}/40</small></div></div>
- <div class="btn" data-a="settings" style="font-size:17px;padding:9px">AYARLAR</div></div></div>`,1);}
+ <div class="btn red" id="adGold" style="display:none"></div>
+ <div class="btn" data-a="settings" style="font-size:17px;padding:9px">AYARLAR</div></div></div>`,1);
+ offerGold();}
+function offerGold(){const el=$('adGold');if(!el||state!=='menu'||freeGoldLeft()<=0)return;Ads.btn(el,'free_gold','BEDAVA ALTIN · REKLAM İZLE +150 ('+freeGoldLeft()+'/5)',()=>{S.adN=(S.adN||0)+1;S.gold+=150;save();A.coin();refreshGold();setTimeout(()=>{if($('adGold')===el)offerGold()},1500)});}
 function stars(n){return '★'.repeat(n)+'<span style="color:#8a7a5a">'+'★'.repeat(3-n)+'</span>';}
 function storyMap(){state='menu';let h=goldBar('main')+'<div class="hdr">HİKAYE</div>';let la=-1;
  CHAPS.forEach((c,i)=>{if(c.act!==la){la=c.act;h+=`<div class="act">${ACTS[la]}</div>`;}const lock=i>S.ch,st=S.stars['c'+i]||0;const md={race:'Yarış',duel:'Düello',escape:'Kaçış',convoy:'Konvoy'}[c.r.mode];
@@ -973,7 +1005,9 @@ function showResult(r){curRace.pass=r.pass;state='result';$('ctl').classList.add
  const hint=!r.pass&&m!=='endless'?`<p style="color:#e8c890;margin:6px 0">${r.meta.ch!=null?'Hedef: '+(m==='race'?'ilk '+curRace.d.need:m==='duel'?'birincilik':'süreyi yen')+' · ':''}İpucu: Virajlarda biraz fren yap, atölyede kazanı ve pistonları geliştir, Ödül Panosu'ndan altın kas.</p>`:'';
  let gam='';curRace.gamble=0;if(r.pass&&r.gold>=80&&S.ch>=3&&m!=='endless'&&Math.random()<.35){const g=Math.min(r.gold,S.gold);curRace.gamble=g;gam=`<div class="gamble"><div class="q">Doc kart destesini karıştırdı: <i>"Kazancını ikiye katlamak ister misin evlat? As çekersen ${g} altın senin. Papaz çekersen… benim."</i></div><div class="row"><div class="btn red" data-a="gamble">KART ÇEK<small>%50 şans</small></div><div class="btn" data-a="nogamble">HAYIR</div></div></div>`;setTimeout(()=>surprise('s18'),400);}
  show(`<div class="res" style="max-width:none">${goldBar()}<div class="resg"><div><div class="big">${big}</div>${m!=='endless'?`<div class="stars">${'★'.repeat(r.stars)}<span class="e">${'★'.repeat(3-r.stars)}</span></div>`:''}<table>${rows}</table></div><div>${hint}${gam}
- <div class="btn red" data-a="cont">${r.pass&&r.meta.ch!=null?'HİKAYEYE DEVAM':'DEVAM'}</div><div class="row"><div class="btn" data-a="again">TEKRAR</div><div class="btn" data-a="garage">GARAJ</div></div></div></div></div>`,1);}
+ <div class="btn red" id="adDbl" style="display:none"></div>
+ <div class="btn red" data-a="cont">${r.pass&&r.meta.ch!=null?'HİKAYEYE DEVAM':'DEVAM'}</div><div class="row"><div class="btn" data-a="again">TEKRAR</div><div class="btn" data-a="garage">GARAJ</div></div></div></div></div>`,1);
+ if(r.gold>0)Ads.btn($('adDbl'),'double_gold','REKLAM İZLE · ALTINI 2X (+'+r.gold.toLocaleString('tr-TR')+')',()=>{S.gold+=r.gold;save();A.coin();refreshGold();pop('+'+r.gold+' ALTIN');});}
 function pauseMenu(){if(state!=='race'||G.fin)return;state='pause';A.engine(0,false);$('ctl').classList.add('hide');show(`<div class="res"><div class="big">MOLA</div><div class="btn red" data-a="resume">DEVAM ET</div><div class="btn" data-a="restart">YENİDEN BAŞLA</div><div class="btn" data-a="quit">ÇIK</div></div>`,1);}
 
 /* ================= ÖDÜL PANOSU ================= */
