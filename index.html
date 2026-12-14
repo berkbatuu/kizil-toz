@@ -178,12 +178,6 @@ html,body{width:100%;height:100%;overflow:hidden;background:#0d0805;font-family:
 }
 @media (max-height:430px){.logo{margin-top:3vh}.tap{margin-top:4vh}.cb{width:72px;height:72px}#bR{left:102px}#bB{right:102px}#dlgBox{min-height:100px}#dlgP{width:80px;height:80px}#dlgT{font-size:16px}#hPos{font-size:36px}#hMsg{font-size:44px}#hFx{top:84px}}
 </style>
-<!-- ===== ELPIO GAMES · ÖDÜLLÜ REKLAM (AdSense H5 Games Ads) =====
- 1) ca-pub-XXXXXXXXXXXXXXXX yazan yere kendi AdSense yayıncı kimliğini yaz.
- 2) data-adbreak-test="on" = TEST reklamı. Play Store'a göndermeden önce bu parçayı sil.
--->
-<script async data-ad-client="ca-pub-3903336063885454" data-adbreak-test="on" data-ad-frequency-hint="30s" src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js" crossorigin="anonymous"></script>
-<script>window.adsbygoogle=window.adsbygoogle||[];var adBreak=function(o){adsbygoogle.push(o)},adConfig=adBreak;try{adConfig({preloadAdBreaks:'on',sound:'on'})}catch(e){}</script>
 </head>
 <body>
 <canvas id="c"></canvas>
@@ -633,29 +627,6 @@ function getBG(env){if(BG[env])return BG[env];const E=ENV[env];return BG[env]={f
 
 /* ================= DURUM ================= */
 let state='splash',G=null;
-/* ===== ELPIO ADS · ödüllü reklam yardımcısı ===== */
-const Ads={open:false,n:0,
- hide(el){if(el){el._tok=0;el.style.display='none';el.onclick=null}},
- // el: buton, name: yerleşim adı, label: buton yazısı, onReward: ödül, onNone: reklam yoksa
- btn(el,name,label,onReward,onNone){if(!el)return;const tok=el._tok=++Ads.n;let ready=false,done=false;
-  const set=d=>{el.disabled=d;el.classList.toggle('dis',d)};
-  el.style.display='';set(true);el.textContent='REKLAM YÜKLENİYOR…';el.onclick=null;
-  const ok=()=>el._tok===tok;
-  const fail=()=>{if(ready||done||!ok())return;done=true;Ads.hide(el);onNone&&onNone()};
-  const to=setTimeout(fail,6000);
-  try{adBreak({type:'reward',name,
-   beforeAd:()=>{Ads.open=true;Ads.mute(1)},
-   afterAd:()=>{Ads.open=false;Ads.mute(0)},
-   beforeReward:show=>{clearTimeout(to);if(done||!ok())return;ready=true;set(false);el.textContent=label;el.onclick=e=>{e.stopPropagation();if(el.disabled)return;set(true);show()}},
-   adViewed:()=>{if(!ok())return;Ads.hide(el);onReward()},
-   adDismissed:()=>{if(!ok())return;Ads.hide(el);Ads.msg('Ödül için reklamı sonuna kadar izle')},
-   adBreakDone:()=>{clearTimeout(to);if(!ready)fail()}})}catch(e){clearTimeout(to);fail()}},
- mute(on){try{if(A.c){on?A.c.suspend():A.c.resume()}}catch(e){}},
- msg(s){try{let t=document.getElementById('adToast');if(!t){t=document.createElement('div');t.id='adToast';t.style.cssText='position:fixed;left:50%;bottom:12%;transform:translateX(-50%);z-index:9999;background:rgba(20,10,4,.92);color:#ffd98a;border:2px solid #a8783a;border-radius:12px;padding:10px 18px;font:600 16px Oswald,Arial,sans-serif;pointer-events:none;transition:opacity .3s';document.body.appendChild(t)}t.textContent=s;t.style.opacity=1;clearTimeout(t._h);t._h=setTimeout(()=>t.style.opacity=0,2500)}catch(e){}}
-};
-function freeGoldLeft(){const t=new Date().toISOString().slice(0,10);if(S.adDay!==t){S.adDay=t;S.adN=0}return 5-(S.adN||0)}
-function refreshGold(){const g=scr.querySelector('.gold');if(g)g.innerHTML=`<span class="coin"></span>${S.gold.toLocaleString('tr-TR')}`}
-
 const P={x:0,speed:0,dist:0,steerVis:0};
 const inp={l:0,r:0,b:0,n:0,tilt:0};
 let skyO=0,farO=0,nearO=0,shake=0,parts=[],flash=0;
@@ -691,6 +662,8 @@ function pickup(t){if(t==='para'){G.gold+=15;A.coin();pop('+15 ALTIN');}
  else if(t==='mail'){G.mail=1;A.power();pop('POSTA ÇANTASI! Bitişte +200');surprise('s27');}
  else if(t==='altinnal'){const ch=G.meta.ch;if(ch!=null){S.nal[ch]=1;save();}const n=Object.keys(S.nal).length;pop('ALTIN NAL '+n+'/5!');A.power();surprise('s16');if(n>=5&&!S.cars.includes('altinnal')){S.cars.push('altinnal');save();setTimeout(()=>pop('GİZLİ ARABA AÇILDI: ALTIN NAL'),1300);}}
  else{setFx(t);if(t==='viski'){A.bad();surprise('s15');}else A.power();if(t==='nal'){flash=.15;}}}
+function crash(t){G.wreck=2.5;shake=.9;flash=.25;G.nitro=Math.max(0,G.nitro-10);inp.n=0;msg(t,1300);setTimeout(()=>{if(G&&G.wreck>0)pop('12 m geriden devam ediyorsun…');},700);}
+function freeLane(){const b=findSeg(wrapD(P.dist)+playerZ).i;let best=P.x,bs=1e9;for(const l of LANEX){let n=0;for(let i=0;i<40;i++){for(const sp of segs[(b+i)%segs.length].sprites)if(sp.s.ob&&Math.abs(sp.off-l)<.3)n+=40-i;}const sc=n*10+Math.abs(l-P.x);if(sc<bs){bs=sc;best=l;}}return best;}
 function update(dt){
  if(!G)return;TIME+=dt;
  const demo=state!=='race';
@@ -699,34 +672,39 @@ function update(dt){
  if(state==='race'&&G.count>0){const pc=Math.ceil(G.count);G.count-=dt;const nc=Math.ceil(G.count);if(G.count>0&&inp.n)inp.n=0;if(nc!==pc){if(nc>0){msg(String(nc));A.beep(0);}else{msg('ATEŞ!');A.shot();flash=.4;}}}
  let steer=0,brake=0;
  if(demo){steer=U.clamp(-P.x*1.5+pSeg.curve*.3,-1,1);}
- else if(running){steer=input();brake=inp.b;}
+ else if(running&&!G.wreck){steer=input();brake=inp.b;}
  P.steerVis=U.lerp(P.steerVis,steer,.2);
  const dx=dt*2*sp;
  P.x+=steer*dx*1.7;
  P.x-=dx*Math.min(sp,1)*pSeg.curve*CENT/st.grip;
  let top=(demo?.6:st.top)*MAXS,acc=st.acc;if(G.nOn)top*=st.np;if(G.fx==='nal'){top*=1.25;acc*=1.8;}
- if(running||demo){if(brake)P.speed+=BRAKE*dt;else if(P.speed<top)P.speed+=acc*dt*(G.nOn?1.8:1);else P.speed=Math.max(top,P.speed+DECEL*1.5*dt);}
+ if(G.wreck>0){P.speed=Math.max(0,P.speed-MAXS*2.5*dt);}
+ else if(running||demo){if(brake)P.speed+=BRAKE*dt;else if(P.speed<top)P.speed+=acc*dt*(G.nOn?1.8:1);else P.speed=Math.max(top,P.speed+DECEL*1.5*dt);}
  else P.speed=Math.max(0,P.speed+DECEL*2*dt);
  // yol sınırı: araba yoldan çıkamaz, kenara sürtünür
  const LIM=1-CARW/2;let off=false;
  if(P.x<-LIM||P.x>LIM){P.x=U.clamp(P.x,-LIM,LIM);if(!demo&&P.speed>MAXS*.25){P.speed-=MAXS*.22*st.off*dt;off=true;if(Math.random()<.5){const sx=P.x<0?W*.36:W*.64;parts.push({x:sx,y:H*.93,vx:(P.x<0?1:-1)*(60+Math.random()*120),vy:-40-Math.random()*90,l:.35,s:2+Math.random()*3,c:'255,200,110'});}if(Math.random()<.06)A.noise(.12,.06,2500,'bandpass');}}
  const shield=G.fx==='yildiz';
- if(running){for(let k=pSeg.sprites.length-1;k>=0;k--){const s=pSeg.sprites[k],D=s.s,sw=D.size,cx=D.c?s.off:s.off+sw/2*(s.off>0?1:-1);
+ if(running&&!G.wreck){for(let k=pSeg.sprites.length-1;k>=0;k--){const s=pSeg.sprites[k],D=s.s,sw=D.size,cx=D.c?s.off:s.off+sw/2*(s.off>0?1:-1);
   if(!D.c)continue;if(!U.overlap(P.x,CARW*.8,cx,sw*.9))continue;
   if(D.pk){pSeg.sprites.splice(k,1);pickup(D.pk);continue;}
+  if(G.inv>0&&D.ob)continue;
   if(shield){if(D.ob){pSeg.sprites.splice(k,1);dustPuff(W/2,H*.8,10,D.hay?'230,200,110':'200,160,110');pop('PAT!');}continue;}
-  if(D.ob==='boom'){G.hits=(G.hits||0)+1;pSeg.sprites.splice(k,1);P.speed*=.4+.04*S.up.zirh;boom(W/2,H*.8);A.boom();shake=.8;pop('KA-BUM!');G.nitro=Math.max(0,G.nitro-15);}
+  if(D.ob==='boom'){G.hits=(G.hits||0)+1;pSeg.sprites.splice(k,1);boom(W/2,H*.8);A.boom();crash('KA-BUM!');break;}
   else if(D.ob==='soft'){G.hits=(G.hits||0)+1;pSeg.sprites.splice(k,1);P.speed*=.5+.05*S.up.zirh;shake=.35;if(D.cow){A.moo();dustPuff(W/2,H*.85,12);}else{dustPuff(W/2,H*.82,18,'235,205,110');A.hay();}}
-  else{G.hits=(G.hits||0)+1;P.speed=MAXS*(.1+.04*S.up.zirh);const back=wrapD(pos+playerZ-pSeg.p1.world.z);P.dist-=back+2;A.bump();shake=.55;dustPuff(W/2,H*.85,14);break;}}}
- if(running){for(const c of pSeg.cars){if(c.noHit)continue;if(P.speed>c.speed&&U.overlap(P.x,CARW,c.off,c.big||(c.coach?SP.coach.size:CARW),.82)){if(c.devil&&!shield){P.speed*=.55;P.x+=(Math.random()-.5)*.5;shake=.7;A.noise(.6,.4,800);pop('HORTUMA YAKALANDIN!');removeCar(c);G.hits=(G.hits||0)+1;break;}if(c.bull&&!shield){A.moo();}G.hits=(G.hits||0)+1;if(shield){c.off+=c.off>P.x?.35:-.35;c.speed*=.6;A.bump();continue;}const keep=.55+.07*S.up.zirh;P.speed=Math.max(c.speed*(c.speed/P.speed),P.speed*keep*.8);const rel=wrapD(pos+playerZ-c.z);if(rel<TL/2)P.dist-=rel+5;c.hit=1;c.off+=(c.off>P.x?.12:-.12);A.bump();shake=.35;G.hitT=.6;if(c.rider)A.neigh();break;}}}
+  else{G.hits=(G.hits||0)+1;A.bump();dustPuff(W/2,H*.85,14);crash('MOTOR YANDI!');break;}}}
+ if(running&&!G.wreck&&!(G.inv>0)){for(const c of pSeg.cars){if(c.noHit)continue;if(P.speed>c.speed&&U.overlap(P.x,CARW,c.off,c.big||(c.coach?SP.coach.size:CARW),.82)){if(c.devil&&!shield){P.speed*=.55;P.x+=(Math.random()-.5)*.5;shake=.7;A.noise(.6,.4,800);pop('HORTUMA YAKALANDIN!');removeCar(c);G.hits=(G.hits||0)+1;break;}if(c.bull&&!shield){A.moo();}G.hits=(G.hits||0)+1;if(shield){c.off+=c.off>P.x?.35:-.35;c.speed*=.6;A.bump();continue;}const keep=.55+.07*S.up.zirh;P.speed=Math.max(c.speed*(c.speed/P.speed),P.speed*keep*.8);const rel=wrapD(pos+playerZ-c.z);if(rel<TL/2)P.dist-=rel+5;c.hit=1;c.off+=(c.off>P.x?.12:-.12);A.bump();shake=.35;G.hitT=.6;if(c.rider)A.neigh();break;}}}
  P.speed=U.clamp(P.speed,0,MAXS*1.8);
  P.dist+=P.speed*dt;
  if(G.nOn){G.nitro-=dt*34/st.nd;if(G.nitro<=0){G.nitro=0;G.nOn=false;}}else if(running)G.nitro=Math.min(100,G.nitro+dt*2.4);
+ if(G.wreck)inp.n=0;
  if(running&&inp.n&&G.t<.45&&!G.ps){G.ps=1;G.nOn=true;G.nitro=100;inp.n=0;A.nitro();flash=.2;pop('MÜKEMMEL KALKIŞ!');surprise('s29');}
  if(running&&inp.n&&!G.nOn&&G.nitro>=30){G.nOn=true;A.nitro();inp.n=0;flash=.15;}
  if(G.fx){G.fxT-=dt;$('hFx').querySelector('i').style.width=(G.fxT/3*100)+'%';if(G.fxT<=0){G.fx=null;$('hFx').classList.add('hide');}}
  updCars(dt,pSeg,running);
- G.hitT-=dt;G.sw-=dt;
+ G.hitT-=dt;G.sw-=dt;if(G.inv>0)G.inv-=dt;
+ if(G.wreck>0){G.wreck-=dt;G.nOn=false;if(Math.random()<.12)A.noise(.25,.1,1400,'bandpass');
+  if(G.wreck<=0){G.wreck=0;P.dist=Math.max(0,P.dist-SEG*13);P.x=freeLane();P.speed=MAXS*.3;G.inv=2;msg('YENİDEN YARIŞTA!',900);A.shot();}}
  if(G.fogT>0){G.fogT-=dt;G.fd=U.lerp(G.fd,9,dt*.8);}else G.fd=U.lerp(G.fd,G.E.fd,dt*.5);
  skyO+=.0007*pSeg.curve*sp;farO+=.0016*pSeg.curve*sp;nearO+=.0034*pSeg.curve*sp;
  if(shake>0)shake-=dt*2;if(flash>0)flash-=dt;
@@ -734,7 +712,7 @@ function update(dt){
  for(let i=parts.length-1;i>=0;i--){const p=parts[i];p.x+=p.vx*dt*(W/800);p.y+=p.vy*dt*(H/480);p.l-=dt;p.s+=dt*20;if(p.l<=0)parts.splice(i,1);}
  if(demo)return;
  if(running)G.t+=dt;
- A.engine(sp,true);
+ A.engine(G.wreck>0?0:sp,!(G.wreck>0));
  if(running){modeTick(dt);events(pSeg);}
  hud();
 }
@@ -853,7 +831,8 @@ function drawPlayer(pSeg,pp){const st=G.st,img=mkCar(st.car),sc=camD/playerZ,dw=
  const sp=P.speed/MAXS;let X=W/2,Y=H*HZ-sc*U.lerp(pSeg.p1.camera.y,pSeg.p2.camera.y,pp)*H/2;Y+=(Math.random()*2-1)*sp*2*(H/480)*((P.x<-1||P.x>1)?3:1);
  if(G.fx==='yildiz'){const gl=ctx.createRadialGradient(X,Y-dh*.45,dw*.1,X,Y-dh*.45,dw*.75);gl.addColorStop(0,`rgba(255,220,100,${.35+Math.sin(TIME*12)*.15})`);gl.addColorStop(1,'rgba(255,200,80,0)');ctx.fillStyle=gl;ctx.fillRect(X-dw,Y-dh*1.3,dw*2,dh*1.6);}
  if(['steam','horns','royal'].includes(st.car.st)&&Math.random()<.35)parts.push({x:X-dw/2+dw*STACK[0]+P.steerVis*-dw*.05,y:Y-dh*(1-STACK[1]),vx:-P.steerVis*30+(Math.random()-.5)*20,vy:-60-Math.random()*40,l:.9,s:4+Math.random()*4,c:'200,195,185'});
- ctx.save();ctx.translate(X,Y);ctx.transform(1,0,-P.steerVis*.06,1,0,0);ctx.rotate(P.steerVis*.025);
+ if(G.wreck>0){for(let i=0;i<3;i++){parts.push({x:X+(Math.random()-.5)*dw*.35,y:Y-dh*.55,vx:(Math.random()-.5)*40,vy:-60-Math.random()*80,l:.5+Math.random()*.3,s:6+Math.random()*8,c:Math.random()<.55?'255,'+(110+Math.random()*90|0)+',30':'55,50,45'});}}
+ ctx.save();if(G.inv>0&&Math.floor(TIME*12)%2)ctx.globalAlpha=.35;ctx.translate(X,Y);ctx.transform(1,0,-P.steerVis*.06,1,0,0);ctx.rotate(P.steerVis*.025);
  if(G.nOn||G.fx==='nal')flames(0,0,dw,dh,1);
  ctx.drawImage(img,-dw/2,-dh,dw,dh);ctx.restore();}
 let wx=[];function weather(E){const dust=E.dust||G.fogT>0;if(wx.length<(E.snow?90:70)){for(let i=0;i<6;i++)wx.push({x:Math.random()*W,y:Math.random()*H,z:Math.random()});}
@@ -962,10 +941,7 @@ function mainMenu(){setTimeout(metaCheck,600);state='menu';MUS.mode='menu';if(!G
  <div class="btn red" data-a="story">HİKAYE<small>${next}</small></div>
  <div class="row"><div class="btn" data-a="bounty">ÖDÜL PANOSU<small>Şöhret ${S.fame}</small></div><div class="btn" data-a="garage">GARAJ<small>${carById(S.car).n}</small></div></div>
  <div class="row"><div class="btn" data-a="endless">SONSUZ ÇÖL<small>Rekor ${S.best} m</small></div><div class="btn" data-a="info">BİLGİ<small>Sürprizler ${ns}/40</small></div></div>
- <div class="btn red" id="adGold" style="display:none"></div>
- <div class="btn" data-a="settings" style="font-size:17px;padding:9px">AYARLAR</div></div></div>`,1);
- offerGold();}
-function offerGold(){const el=$('adGold');if(!el||state!=='menu'||freeGoldLeft()<=0)return;Ads.btn(el,'free_gold','BEDAVA ALTIN · REKLAM İZLE +150 ('+freeGoldLeft()+'/5)',()=>{S.adN=(S.adN||0)+1;S.gold+=150;save();A.coin();refreshGold();setTimeout(()=>{if($('adGold')===el)offerGold()},1500)});}
+ <div class="btn" data-a="settings" style="font-size:17px;padding:9px">AYARLAR</div></div></div>`,1);}
 function stars(n){return '★'.repeat(n)+'<span style="color:#8a7a5a">'+'★'.repeat(3-n)+'</span>';}
 function storyMap(){state='menu';let h=goldBar('main')+'<div class="hdr">HİKAYE</div>';let la=-1;
  CHAPS.forEach((c,i)=>{if(c.act!==la){la=c.act;h+=`<div class="act">${ACTS[la]}</div>`;}const lock=i>S.ch,st=S.stars['c'+i]||0;const md={race:'Yarış',duel:'Düello',escape:'Kaçış',convoy:'Konvoy'}[c.r.mode];
@@ -994,7 +970,7 @@ function info(){state='menu';const ns=Object.keys(S.sur).length;let l='';Object.
  show(`<div class="wrap">${goldBar('main')}<div class="panel" style="text-align:center;background:#11141b;border-color:#2a2e3a"><div class="elpio st" style="justify-content:center;transform:scale(.55);margin:-30px 0">${ELPIO_SVG}<div class="tx" style="text-align:left"><div class="nm">Elpio Games</div><div class="sb">OYUN STÜDYOSU</div></div></div>
  <p style="margin-top:14px;font-size:18px">Kızıl Toz: Batı Yarışçısı</p><p style="color:#c8b088">Yapım: <b style="color:#ffd98a">Elpio Games</b></p>
  <p style="margin:14px 0;font-size:19px;color:#ffd98a" class="rye">Yorumlarınızı ve desteklerinizi bekliyoruz!</p>
- <p style="font-size:13px;color:#9a8a6a">Beğendiysen mağazada puan ver ve yorum yaz. Her yıldız yeni bir bölüm demek. ★</p><p style="font-size:12px;color:#6a5a48;margin-top:8px">Sürüm 2.3</p></div>
+ <p style="font-size:13px;color:#9a8a6a">Beğendiysen mağazada puan ver ve yorum yaz. Her yıldız yeni bir bölüm demek. ★</p><p style="font-size:12px;color:#6a5a48;margin-top:8px">Sürüm 2.4</p></div>
  <div class="panel"><div class="rye" style="font-size:20px;color:#ffd98a">SÜRPRİZLER ${ns}/40</div>${ns>=30?'<div class="btn red" data-a="secret">GİZLİ SONU İZLE</div>':'<div style="font-size:12px;color:#c8b088">30 sürpriz bul, gizli son açılsın.</div>'}${l}</div></div>`);}
 function showResult(r){curRace.pass=r.pass;state='result';$('ctl').classList.add('hide');$('hud').classList.add('hide');MUS.mode='menu';
  const m=r.mode;let big,rows='';
@@ -1005,9 +981,7 @@ function showResult(r){curRace.pass=r.pass;state='result';$('ctl').classList.add
  const hint=!r.pass&&m!=='endless'?`<p style="color:#e8c890;margin:6px 0">${r.meta.ch!=null?'Hedef: '+(m==='race'?'ilk '+curRace.d.need:m==='duel'?'birincilik':'süreyi yen')+' · ':''}İpucu: Virajlarda biraz fren yap, atölyede kazanı ve pistonları geliştir, Ödül Panosu'ndan altın kas.</p>`:'';
  let gam='';curRace.gamble=0;if(r.pass&&r.gold>=80&&S.ch>=3&&m!=='endless'&&Math.random()<.35){const g=Math.min(r.gold,S.gold);curRace.gamble=g;gam=`<div class="gamble"><div class="q">Doc kart destesini karıştırdı: <i>"Kazancını ikiye katlamak ister misin evlat? As çekersen ${g} altın senin. Papaz çekersen… benim."</i></div><div class="row"><div class="btn red" data-a="gamble">KART ÇEK<small>%50 şans</small></div><div class="btn" data-a="nogamble">HAYIR</div></div></div>`;setTimeout(()=>surprise('s18'),400);}
  show(`<div class="res" style="max-width:none">${goldBar()}<div class="resg"><div><div class="big">${big}</div>${m!=='endless'?`<div class="stars">${'★'.repeat(r.stars)}<span class="e">${'★'.repeat(3-r.stars)}</span></div>`:''}<table>${rows}</table></div><div>${hint}${gam}
- <div class="btn red" id="adDbl" style="display:none"></div>
- <div class="btn red" data-a="cont">${r.pass&&r.meta.ch!=null?'HİKAYEYE DEVAM':'DEVAM'}</div><div class="row"><div class="btn" data-a="again">TEKRAR</div><div class="btn" data-a="garage">GARAJ</div></div></div></div></div>`,1);
- if(r.gold>0)Ads.btn($('adDbl'),'double_gold','REKLAM İZLE · ALTINI 2X (+'+r.gold.toLocaleString('tr-TR')+')',()=>{S.gold+=r.gold;save();A.coin();refreshGold();pop('+'+r.gold+' ALTIN');});}
+ <div class="btn red" data-a="cont">${r.pass&&r.meta.ch!=null?'HİKAYEYE DEVAM':'DEVAM'}</div><div class="row"><div class="btn" data-a="again">TEKRAR</div><div class="btn" data-a="garage">GARAJ</div></div></div></div></div>`,1);}
 function pauseMenu(){if(state!=='race'||G.fin)return;state='pause';A.engine(0,false);$('ctl').classList.add('hide');show(`<div class="res"><div class="big">MOLA</div><div class="btn red" data-a="resume">DEVAM ET</div><div class="btn" data-a="restart">YENİDEN BAŞLA</div><div class="btn" data-a="quit">ÇIK</div></div>`,1);}
 
 /* ================= ÖDÜL PANOSU ================= */
